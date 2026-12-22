@@ -14,6 +14,7 @@ export function render() {
         "./css/layout.css",
         "./css/components.css",
         "./css/code.css",
+        "./css/chart.css",
         "./css/motion.css",
         "./css/utilities.css",
     ].map(f => fs.readFileSync(f, "utf8")).join("\n");

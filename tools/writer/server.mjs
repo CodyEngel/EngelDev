@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { formatChart } from "../../apps/web/lib/chart.mjs";
 import { createStore, UserError } from "./articles.mjs";
 import { startPreview } from "./preview.mjs";
 
@@ -52,11 +53,21 @@ async function readJson(req) {
   }
 }
 
+// Checks the data with the site's own chart code before it goes into an article.
+function chartBlock(input) {
+  try {
+    return { block: formatChart(input) };
+  } catch (error) {
+    throw new UserError(400, error.message);
+  }
+}
+
 async function api(req, url) {
   const [, , resource, file, action] = url.pathname.split("/").map(decodeURIComponent);
   const route = `${req.method} ${resource}${file ? "/file" : ""}${action ? `/${action}` : ""}`;
   switch (route) {
     case "GET preview": return preview.status(url.searchParams.get("slug"));
+    case "POST chart": return chartBlock(await readJson(req));
     case "GET articles": return store.list();
     case "POST articles": return store.create(await readJson(req));
     case "GET articles/file": return store.read(file);

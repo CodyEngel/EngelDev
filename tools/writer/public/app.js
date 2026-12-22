@@ -49,10 +49,15 @@ function ask({ title, text = "", fields = [], buttons }) {
   const dialog = $("dialog");
   $("dialog-title").textContent = title;
   $("dialog-text").textContent = text;
-  $("dialog-fields").replaceChildren(...fields.map(({ id, label, value = "", type = "text", onInput }) => {
+  $("dialog-fields").replaceChildren(...fields.map(({ id, label, value = "", type = "text", options = [], placeholder = "", onInput }) => {
     const row = document.createElement("div");
     const labelEl = Object.assign(document.createElement("label"), { htmlFor: `ask-${id}`, textContent: label });
-    const input = Object.assign(document.createElement("input"), { id: `ask-${id}`, type, value });
+    const isInput = !["select", "textarea"].includes(type);
+    const input = Object.assign(document.createElement(isInput ? "input" : type), { id: `ask-${id}` });
+    if (isInput) input.type = type;
+    if (type === "select") input.append(...options.map(([v, text]) => new Option(text, v)));
+    else input.placeholder = placeholder;
+    input.value = value;
     if (onInput) input.addEventListener("input", onInput);
     row.append(labelEl, input);
     return row;
@@ -62,7 +67,7 @@ function ask({ title, text = "", fields = [], buttons }) {
     Object.assign(document.createElement("button"), { value, textContent: label, className: i ? "" : "primary" })));
   dialog.returnValue = "";
   dialog.showModal();
-  (dialog.querySelector("input") ?? dialog.querySelector("button")).focus();
+  (dialog.querySelector("input, select, textarea") ?? dialog.querySelector("button")).focus();
   return new Promise((resolve) => {
     dialog.addEventListener("close", () => {
       const values = Object.fromEntries(fields.map(({ id }) => [id, $(`ask-${id}`).value]));
@@ -444,6 +449,55 @@ const formats = {
   },
 };
 
+// Inserts text as its own paragraph and returns the position after it.
+function insertBlock(at, block) {
+  const { value } = $("body");
+  const before = at && !value.slice(0, at).endsWith("\n\n") ? (value[at - 1] === "\n" ? "\n" : "\n\n") : "";
+  const rest = value.slice(at);
+  const after = rest.startsWith("\n\n") ? "" : rest.startsWith("\n") ? "\n" : "\n\n";
+  const text = before + block + after;
+  replaceText(at, at, text);
+  return at + text.length;
+}
+
+const chartExample = "Month, Merged PRs, Lines changed\nOct, 116, 262\nNov, 316, 463.5";
+const chartHints = {
+  bar: "Data: a label, then one column of numbers per series",
+  "bar trend": "Data: a label, then one column of numbers per series (3 rows or more)",
+  line: "Data: a label, then one column of numbers per series",
+  scatter: "Data: a label, then the x and y values",
+};
+
+async function addChart() {
+  const at = $("body").selectionEnd;
+  let values = { type: "bar", title: "", unit: "", data: "" };
+  let text = "Paste rows from a spreadsheet, or type them with commas. The first row names the columns.";
+  for (;;) {
+    const answer = ask({
+      title: "Add chart",
+      text,
+      fields: [
+        { id: "type", label: "Type", type: "select", value: values.type, options: [["bar", "Bar"], ["bar trend", "Bar with trendline"], ["line", "Line"], ["scatter", "Scatter plot"]],
+          onInput: (e) => { document.querySelector("label[for=ask-data]").textContent = chartHints[e.target.value]; } },
+        { id: "title", label: "Title", value: values.title },
+        { id: "unit", label: "Unit, shown under the title (optional)", value: values.unit },
+        { id: "data", label: chartHints[values.type], type: "textarea", value: values.data, placeholder: chartExample },
+      ],
+      buttons: [["add", "Add chart"], ["", "Cancel"]],
+    });
+    const result = await answer;
+    if (result.choice !== "add") return;
+    values = result.values;
+    try {
+      const { block } = await send("POST", "chart", values);
+      insertBlock(at, block);
+      return;
+    } catch (error) {
+      text = error.message;
+    }
+  }
+}
+
 async function addImages(files) {
   const images = [...files].filter((f) => f.type.startsWith("image/"));
   let at = $("body").selectionEnd;
@@ -461,12 +515,7 @@ async function addImages(files) {
       const { path } = await api(`${filePath(current.file)}/images`, { method: "POST", headers: { "content-type": image.type }, body: image });
       const alt = values.alt.replace(/[\\[\]]/g, "\\$&");
       const caption = values.caption ? ` "${values.caption.replace(/[\\"]/g, "\\$&")}"` : "";
-      const { value } = $("body");
-      const before = at && !value.slice(0, at).endsWith("\n\n") ? (value[at - 1] === "\n" ? "\n" : "\n\n") : "";
-      const after = value.slice(at).startsWith("\n") ? "" : "\n\n";
-      const text = `${before}![${alt}](${path}${caption})${after}`;
-      replaceText(at, at, text);
-      at += text.length;
+      at = insertBlock(at, `![${alt}](${path}${caption})`);
     } catch (error) {
       await tell("That image wasn't added", error.message);
     }
@@ -541,6 +590,7 @@ $("tag-input").addEventListener("keydown", (e) => {
 // Keep the text selected when a toolbar button is pressed.
 $("tools").addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
 $("tools").addEventListener("click", (e) => formats[e.target.closest("[data-format]")?.dataset.format]?.());
+$("chart").addEventListener("click", addChart);
 $("image").addEventListener("click", () => $("image-file").click());
 $("image-file").addEventListener("change", async (e) => { const files = [...e.target.files]; e.target.value = ""; await addImages(files); });
 

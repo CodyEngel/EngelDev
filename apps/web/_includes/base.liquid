@@ -56,5 +56,8 @@
 <script src="/js/theme-toggle.js"></script>
 <script src="/js/mobile-nav.js"></script>
 <script src="/js/reveal.js"></script>
+{%- if content contains "data-chart=" %}
+<script src="/js/chart.js"></script>
+{%- endif %}
 </body>
 </html>

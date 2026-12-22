@@ -2,6 +2,7 @@ import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import embedYouTube from "eleventy-plugin-youtube-embed";
 import { eleventyImageTransformPlugin } from '@11ty/eleventy-img';
 import imgFigCaptions from '@bradleyburgess/eleventy-plugin-img-figcaptions';
+import { renderChart } from './lib/chart.mjs';
 
 export default function(eleventyConfig) {
     eleventyConfig.ignores.add("README.md");
@@ -118,6 +119,9 @@ export default function(eleventyConfig) {
     eleventyConfig.addShortcode("year", () => {
         return new Date().getFullYear().toString();
     });
+
+    // {% chart "bar", "Title", "Unit" %} rows of data {% endchart %}
+    eleventyConfig.addPairedShortcode("chart", (data, type, title, unit) => renderChart(type, title, unit, data));
 
     eleventyConfig.addShortcode("image", (src, alt, caption) => {
         let html = `<figure><img src="${src}" alt="${alt}" loading="lazy" decoding="async">`;

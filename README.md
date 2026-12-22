@@ -44,3 +44,26 @@ machine: it never commits, pushes, or deploys.
 - Images go to `apps/web/assets/images/source`. The site copies that whole folder, so a committed image is public even
   while its article is a draft.
 - Discarded drafts move to `tools/writer/.trash`.
+
+### Charts
+
+The **Chart** button adds a block like this one. To change the chart type later, change the first word.
+
+```text
+{% chart "bar", "Contributions, 2026", "PRs / thousands of lines" %}
+Month, Merged PRs, Lines changed (thousands)
+Oct, 116, 262
+Nov, 316, 463.5
+{% endchart %}
+```
+
+- `"bar"` and `"line"` take a label, then one column of numbers per series (up to 8).
+- `"bar trend"` is a bar chart with a dashed line of best fit over each series. It needs at least 3 rows and
+  follows their order, so use it for dates or other sequences, not for unordered groups like regions.
+- `"scatter"` takes a label, then the x and y values.
+- The title is required and the unit is optional.
+- Put quotes around numbers that contain commas, such as `"1,200"`.
+- Leave symbols out of the numbers: put `$` or `%` in the unit or column name.
+- A mistake in the data stops the site build with a message naming the chart.
+
+The code is in `apps/web/lib/chart.mjs`, `apps/web/css/chart.css`, and `apps/web/js/chart.js`.
