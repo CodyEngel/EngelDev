@@ -10,6 +10,12 @@ export default function(eleventyConfig) {
         jsTruthy: true
     });
 
+    // Posts with `draft: true` are left out of every build. Only the local writer
+    // (tools/writer) sets SHOW_DRAFTS, and it previews to its own output folder.
+    eleventyConfig.addPreprocessor("drafts", "md", (data) => {
+        if (data.draft && !process.env.SHOW_DRAFTS) return false;
+    });
+
     // Enable 11ty Plugins
     eleventyConfig.addPlugin(syntaxHighlight);
     eleventyConfig.addPlugin(embedYouTube);

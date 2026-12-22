@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Writer</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <aside id="sidebar" aria-label="Articles">
+    <button id="new" class="primary">New article</button>
+    <input id="search" type="search" placeholder="Search title or tag" aria-label="Search articles">
+    <nav id="list"></nav>
+  </aside>
+
+  <main id="main">
+    <section id="empty">
+      <h1>Pick an article, or start a new one.</h1>
+      <p>Everything saves to files in this folder. Nothing goes online from here.</p>
+    </section>
+
+    <form id="editor" hidden autocomplete="off">
+      <header id="bar">
+        <button type="button" id="menu" aria-controls="sidebar">Articles</button>
+        <span id="stage" class="badge"></span>
+        <span id="status" role="status"></span>
+        <span class="spacer"></span>
+        <button type="button" id="discard">Discard</button>
+        <button type="button" id="save">Save</button>
+        <button type="button" id="toggle-stage"></button>
+        <button type="button" id="toggle-preview" aria-controls="preview">Preview</button>
+      </header>
+
+      <input id="title" aria-label="Title" placeholder="Title">
+
+      <details id="details" open>
+        <summary>Details</summary>
+        <div class="fields">
+          <label class="wide" for="description">Description <span id="description-count" class="hint"></span></label>
+          <textarea id="description" class="wide" rows="2" placeholder="Shown on the blog list and in search results"></textarea>
+          <div>
+            <label for="date">Date</label>
+            <input id="date" type="date" required>
+          </div>
+          <div>
+            <label for="slug">Web address</label>
+            <div class="slug"><span>/blog/</span><input id="slug" spellcheck="false"></div>
+          </div>
+          <div class="wide">
+            <label for="tag-input">Tags</label>
+            <div id="tags"><input id="tag-input" list="tag-options" placeholder="Add a tag"></div>
+            <datalist id="tag-options"></datalist>
+          </div>
+        </div>
+      </details>
+
+      <div id="tools" role="toolbar" aria-label="Formatting">
+        <button type="button" data-format="heading">Heading</button>
+        <button type="button" data-format="bold" title="⌘B"><b>Bold</b></button>
+        <button type="button" data-format="italic" title="⌘I"><i>Italic</i></button>
+        <button type="button" data-format="link" title="⌘K">Link</button>
+        <button type="button" data-format="quote">Quote</button>
+        <button type="button" data-format="list">List</button>
+        <button type="button" data-format="code">Code</button>
+        <button type="button" id="image">Image</button>
+        <input id="image-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+        <span class="spacer"></span>
+        <span id="words" class="hint"></span>
+      </div>
+
+      <textarea id="body" aria-label="Article text, in Markdown" placeholder="Write in Markdown. Paste or drop images anywhere in the text."></textarea>
+    </form>
+  </main>
+
+  <section id="preview" aria-label="Preview" hidden>
+    <p id="preview-note" role="status"></p>
+    <iframe id="frame" title="Article preview"></iframe>
+  </section>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form method="dialog">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-text"></p>
+      <div id="dialog-fields"></div>
+      <div id="dialog-buttons"></div>
+    </form>
+  </dialog>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

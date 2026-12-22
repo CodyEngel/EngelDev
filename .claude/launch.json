@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["serve.mjs"],
       "port": 8080
+    },
+    {
+      "name": "writer",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/writer/server.mjs", "--no-open"],
+      "port": 4321
     }
   ]
 }

@@ -1,6 +1,9 @@
 {
   "name": "engel.dev",
   "private": true,
+  "scripts": {
+    "write": "node tools/writer/server.mjs"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
