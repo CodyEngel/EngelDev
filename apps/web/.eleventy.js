@@ -1,7 +1,7 @@
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import embedYouTube from "eleventy-plugin-youtube-embed";
 import { eleventyImageTransformPlugin } from '@11ty/eleventy-img';
-import imgFigCaptions from '@bradleyburgess/eleventy-plugin-img-figcaptions';
+import { imageCaptions } from './lib/captions.mjs';
 import { renderChart } from './lib/chart.mjs';
 
 export default function(eleventyConfig) {
@@ -36,7 +36,7 @@ export default function(eleventyConfig) {
         outputDir: './_site/assets/images/generated/',
         urlPath: '/assets/images/generated/',
     });
-    eleventyConfig.addPlugin(imgFigCaptions);
+    eleventyConfig.amendLibrary("md", (md) => md.use(imageCaptions));
 
     // Passthrough copy
     eleventyConfig.addPassthroughCopy("js");

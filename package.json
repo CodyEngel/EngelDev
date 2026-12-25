@@ -1,6 +1,7 @@
 {
   "name": "engel.dev",
   "private": true,
+  "packageManager": "pnpm@10.30.3",
   "scripts": {
     "write": "node tools/writer/server.mjs"
   },

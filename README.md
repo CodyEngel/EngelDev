@@ -26,12 +26,10 @@ engel.dev/
 
 ```shell
 pnpm install   # first time only
-npm run write  # opens the editor at http://localhost:4321
+pnpm write     # opens the editor at http://localhost:4321
 ```
 
-With pnpm 11, the install ends with an `ERR_PNPM_IGNORED_BUILDS` message about `sharp` and adds an `allowBuilds` entry to
-`pnpm-workspace.yaml`. The writer works anyway, so you can undo that edit. `pnpm write` stops on the same message, so use
-`npm run write`.
+You need Node 22.12 or newer. After pulling dependency changes, run `pnpm install` again.
 
 The writer edits the markdown files in `apps/web/blog/posts` and previews them with the real site. It only runs on your
 machine: it never commits, pushes, or deploys.

@@ -1,4 +1,4 @@
-// Local article editor. Start it with `npm run write` from the repo root.
+// Local article editor. Start it with `pnpm write` from the repo root.
 // It only edits files in this clone: it never commits, pushes or deploys.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -105,7 +105,7 @@ const server = http.createServer(async (req, res) => {
 server.once("error", (error) => {
   if (error.code !== "EADDRINUSE") throw error;
   console.error(`Port ${port} is in use. The writer may already be open at http://localhost:${port}.`);
-  console.error("To use another port: WRITER_PORT=4322 npm run write");
+  console.error("To use another port: WRITER_PORT=4322 pnpm write");
   process.exit(1);
 });
 

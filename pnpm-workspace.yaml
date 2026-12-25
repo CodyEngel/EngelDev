@@ -1,3 +1,8 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# Eleventy's HTML parser still asks for a vulnerable version of domutils. Remove this
+# once `pnpm audit` is clean without it.
+overrides:
+  'htmlparser2@7>domutils': ^4.1.0
